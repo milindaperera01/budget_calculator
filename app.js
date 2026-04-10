@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
-const API_URL = "https://script.google.com/macros/s/AKfycbwChRm9sE9o_yMPB7-m1wEUY4pBHCIUNDU-MVxJnAGORAttTNpwPVAzEYW3LqXjoG3g/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxV5L5_W0DeGZwAmLaC6kNtFLZhPVtY4iD2iKfY74LSoKJ6Kocd9llEU3wc07h5w0U3/exec";
 const STORAGE_KEY = "budget-app-auth";
 const BRAND = "Party Budget";
 
@@ -94,7 +94,7 @@ function App() {
     setLoginError("");
 
     try {
-      await apiRequest({
+      const loginData = await apiRequest({
         action: "loginUser",
         username: authForm.username,
         password: authForm.password
@@ -102,7 +102,8 @@ function App() {
 
       const nextAuth = {
         username: authForm.username,
-        password: authForm.password
+        password: authForm.password,
+        user_id: loginData.user_id
       };
       saveAuth(nextAuth);
       setAuth(nextAuth);
@@ -694,17 +695,19 @@ function PartyPage({ auth, partyId, onBack, onLogout }) {
                   )
                 )
               ),
-              React.createElement(
-                "section",
-                { className: "panel danger-panel" },
-                React.createElement("h2", null, "Delete this party"),
-                React.createElement("p", { className: "card-copy" }, "This removes the party and all related members, items, and transactions. This action cannot be undone."),
-                React.createElement(
-                  "button",
-                  { type: "button", className: "danger-button", onClick: handleDeleteParty, disabled: deleteLoading },
-                  deleteLoading ? "Deleting..." : "Delete party"
-                )
-              )
+              summary.owner_user_id && String(summary.owner_user_id) === String(auth.user_id)
+                ? React.createElement(
+                    "section",
+                    { className: "panel danger-panel" },
+                    React.createElement("h2", null, "Delete this party"),
+                    React.createElement("p", { className: "card-copy" }, "This removes the party and all related members, items, and transactions. This action cannot be undone."),
+                    React.createElement(
+                      "button",
+                      { type: "button", className: "danger-button", onClick: handleDeleteParty, disabled: deleteLoading },
+                      deleteLoading ? "Deleting..." : "Delete party"
+                    )
+                  )
+                : null
             )
           : null
     )
